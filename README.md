@@ -1,19 +1,45 @@
 # Agent First Repository Template
 
-一个面向人类与编码 Agent 的项目骨架：让新会话仅凭仓库本身即可定位契约、实施变更、运行验证，并把可复用知识留下。不是把每个开发步骤变成审批仪式，也不依赖特定模型、IDE、云服务或语言。
+这套模板帮助开发者和编码 Agent 在同一个仓库里协作。即使没有之前的聊天记录，接手的人也能找到要改的代码、该跑的测试和未完成任务的下一步。
 
-## 使用
+## 接入项目
 
-1. GitHub 选择 **Use this template** 创建项目；保留所需文件，按项目实际情况填写 README、[ARCHITECTURE.md](ARCHITECTURE.md) 与 [docs/VALIDATION.md](docs/VALIDATION.md)。
-2. 在 [AGENTS.md](AGENTS.md) 填入真实目录及最常用的运行/测试命令。入口只做导航，不复写架构和流程。
-3. 编码 Agent 从 AGENTS.md 开始，再根据任务读取文档；[Claude](CLAUDE.md) / [Gemini](GEMINI.md) 入口指向同一规则。
-4. 本地运行 `python3 tools/check_docs.py`，或者在 PR 使用同一检查。语言专属构建、测试、静态检查由派生项目填入验证矩阵并接入 CI。
+**新项目**可以在 GitHub 上选择 **Use this template** 创建仓库。**已有项目**可以从[文档与模板索引](docs/index.md)选取需要的文件，保留现有约定和 CI 配置。
 
-## 体系
+1. **写清如何运行。** 选一个真实使用场景，在项目 README 中写明环境要求、安装步骤、运行命令和预期输出。
+2. **标出代码和测试的位置。** 在 [ARCHITECTURE.md 的代码与测试入口](ARCHITECTURE.md#代码与测试入口)中列出关键代码路径、职责、依赖及已跑通的验证命令，注明所需环境。
+3. **约定 Agent 的工作方式。** 在 [AGENTS.md](AGENTS.md) 中保留项目通用规则和导航。[Claude](CLAUDE.md) 和 [Gemini](GEMINI.md) 共用这份指引。
+4. **检查接入结果。** 移动或删除文件后同步更新索引，请 Agent [检查文档](#文档检查)。按[验证边界](ARCHITECTURE.md#4-验证边界)将项目自己的构建、静态检查和测试接入 CI。
 
-- [工程方法论](docs/methodology.md)：可读性、契约、最小可运行增量、反馈闭环。
-- [架构契约](ARCHITECTURE.md) 与 [贡献流程](CONTRIBUTING.md)：规则归属和交付边界。
-- [知识索引](docs/index.md)：设计、决策、跨会话计划、Skills。
-- [多 Agent 协作](docs/multi-agent.md) 与 [工作流评测](docs/workflow-evaluation.md)：需要时启用的扩展，不是每个项目的强制流程。
+## 第一次交给 Agent
 
-模板本身只验证文档导航；不声称派生项目的业务功能已测试。示例均为通用占位，不含任何来源项目的业务代码、凭据或内部服务配置。
+替换花括号内容，把下面一段交给能读取仓库的新会话。用一个小任务检查它能否自行定位入口、完成变更并复现结果。
+
+```text
+请从 AGENTS.md 开始，完成 {需求或 Issue}。验收时，从 {入口} 输入 {最小样本}，应看到 {结果}。
+先检查工作树、现有实现和测试。改动限于 {范围}，保留已有修改。
+运行覆盖该行为的检查，说明实际改动、命令、结果和未覆盖项。本次只做本地修改。
+```
+
+## 日常开发
+
+| 要做什么 | 从哪里开始 |
+|---|---|
+| 报告缺陷、提交或审查改动 | [缺陷报告](.github/ISSUE_TEMPLATE/bug_report.md)、[PR 模板](.github/pull_request_template.md)、[贡献流程](CONTRIBUTING.md) |
+| 了解为什么选择某个技术方案 | [设计文档](docs/design-docs/index.md) |
+| 查阅实现细节、复现实验结果 | [开发文档](docs/development-docs/index.md)，按功能或技术主题长期维护 |
+| 规划复杂任务、接手未完成的工作 | [执行计划](docs/exec-plans/index.md)，每个复杂任务一份，结束后归档 |
+
+需要多个 Agent 并行工作时，参考[分派与回传说明](docs/multi-agent.md)。
+
+## 文档检查
+
+接入模板或调整文档结构后，可以把下面的指令交给能读取仓库的 Agent。
+
+```text
+请从 AGENTS.md 开始，只读检查仓库文档。
+逐一核对相对链接和标题锚点，检查索引是否遗漏文件或引用了已删除的内容。
+核对每个 Skill 的目录名、name、description 和索引条目。
+对照仓库中的文件和配置，检查文档里的命令是否可用、各处约定是否一致。
+列出问题所在的文件与行号、影响和修复建议，并说明哪些内容未能验证。
+```
